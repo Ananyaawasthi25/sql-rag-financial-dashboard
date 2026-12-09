@@ -15,7 +15,7 @@ def get_dynamic_schema(conn) -> str:
     return "\n\n".join([f"Table: {name}\nDDL: {ddl}" for name, ddl in tables if ddl])
 
 def query_financial_sql(user_question: str):
-    llm = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", temperature=0)
+    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0)
     conn = sqlite3.connect("data/financials.db")
 
     try:

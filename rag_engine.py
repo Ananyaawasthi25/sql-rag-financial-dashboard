@@ -26,7 +26,7 @@ def query_financial_rag(user_question: str, doc_path: str = "data/q3_financial_n
     retrieved_docs = vectorstore.similarity_search(user_question, k=3)
     context = "\n\n".join([doc.page_content for doc in retrieved_docs])
 
-    llm = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", temperature=0)
+    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0)
     prompt = f"""
     Answer the financial question using ONLY the provided document context. 
     Cite specific numbers, sections, or policies from the text.
