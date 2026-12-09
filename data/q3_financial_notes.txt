@@ -1,0 +1,5 @@
+Q3 2026 EXECUTIVE FINANCIAL COMMENTARY & AUDIT NOTES:
+1. Marketing Expense Spike: In Q3, Marketing expenses rose from $195k to $320k due to a one-time global product launch campaign and annual SaaS conference sponsorship ($110k).
+2. Cloud Services Growth: Cloud Services profit margin improved to 59.3% following infrastructure optimization and migration to reserved instances.
+3. Risk & Compliance Policy: Any departmental quarterly expense exceeding $300k requires CFO sign-off and a post-campaign ROI audit within 30 days.
+4. Q4 Outlook: Management projects a 12% reduction in marketing spend while maintaining Q3 lead velocity.

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinSight AI | SQL + RAG Financial Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Top Navbar -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 border-b border-slate-800 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div>
+        <h1 class="text-2xl font-bold text-white tracking-tight">📊 FinSight AI — Hybrid SQL + RAG Financial Intelligence</h1>
+        <p class="text-sm text-slate-400">Natural-language SQL ledger queries paired with context-grounded RAG executive auditing</p>
+      </div>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+        ● Live API Connected
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total Revenue</p>
+        <p id="kpi-rev" class="text-3xl font-bold text-white mt-2">$0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total Expenses</p>
+        <p id="kpi-exp" class="text-3xl font-bold text-rose-400 mt-2">$0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Net Profit</p>
+        <p id="kpi-prof" class="text-3xl font-bold text-emerald-400 mt-2">$0</p>
+      </div>
+    </section>
+
+    <!-- Interactive Charts Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
+        <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">📊 Quarterly Revenue by Department</h3>
+        <canvas id="revChart" height="140"></canvas>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
+        <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">📈 Quarterly Net Profit Trend</h3>
+        <canvas id="profChart" height="140"></canvas>
+      </div>
+    </section>
+
+    <!-- Custom CSV / PDF Upload Bar -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">📂 Upload Custom Financial Data (Optional)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Financial Ledger (.csv → SQLite)</label>
+          <input id="csv-input" type="file" accept=".csv" class="block w-full text-sm text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Executive Report (.pdf → RAG)</label>
+          <input id="pdf-input" type="file" accept=".pdf" class="block w-full text-sm text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white hover:file:bg-indigo-500" />
+        </div>
+        <div>
+          <button onclick="uploadFiles()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-medium py-2 px-4 rounded-lg transition">
+            Upload & Index Files
+          </button>
+        </div>
+      </div>
+      <p id="upload-status" class="text-xs text-emerald-400 mt-2"></p>
+    </section>
+
+    <!-- AI Query Box -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-4">
+      <div class="flex flex-wrap gap-2">
+        <span class="text-xs text-slate-400 self-center mr-1">Demo Presets:</span>
+        <button onclick="setPrompt('What was Marketing\'s profit in Q3, and why did their expenses spike?')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700">📉 Q3 Marketing Spike</button>
+        <button onclick="setPrompt('Show total revenue and profit for Cloud Services across all quarters, and explain why margins improved.')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700">☁️ Cloud Margin Growth</button>
+        <button onclick="setPrompt('Which departments had quarterly expenses over $300,000, and what does the compliance policy require?')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700">🚨 Compliance Audit</button>
+      </div>
+
+      <div class="flex flex-col md:flex-row gap-3">
+        <input id="question-input" type="text" value="What was Marketing's profit in Q3, and why did their expenses spike?"
+          class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+          placeholder="Ask a quantitative or qualitative financial question..." />
+        <select id="mode-select" class="bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-slate-200">
+          <option value="hybrid">Hybrid (SQL + RAG)</option>
+          <option value="sql">SQL Engine Only</option>
+          <option value="rag">RAG Engine Only</option>
+        </select>
+        <button id="analyze-btn" onclick="runAnalysis()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-lg transition">
+          🚀 Analyze
+        </button>
+      </div>
+    </section>
+
+    <!-- Results Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- SQL Output Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
+        <h3 class="text-lg font-semibold text-blue-400">🗄️ Quantitative SQL Analysis</h3>
+        <div>
+          <p class="text-xs text-slate-400 mb-1">Generated SQL Query:</p>
+          <pre id="sql-code" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-emerald-300 overflow-x-auto">Waiting for query...</pre>
+        </div>
+        <div id="sql-table-container" class="overflow-x-auto text-sm text-slate-300"></div>
+      </div>
+
+      <!-- RAG Output Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
+        <h3 class="text-lg font-semibold text-indigo-400">📄 Qualitative RAG Executive Insight</h3>
+        <div id="rag-answer" class="bg-slate-950 border border-slate-800 rounded-lg p-4 text-sm leading-relaxed text-slate-200 min-h-[110px]">
+          Waiting for query...
+        </div>
+        <details class="text-xs text-slate-400">
+          <summary class="cursor-pointer hover:text-slate-200">View Cited Report Chunks</summary>
+          <pre id="rag-sources" class="mt-2 bg-slate-950 p-3 rounded-lg border border-slate-800 whitespace-pre-wrap"></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let revChartInstance = null;
+    let profChartInstance = null;
+
+    async function loadOverview() {
+      const res = await fetch('/api/overview');
+      const data = await res.json();
+      document.getElementById('kpi-rev').textContent = '$' + data.total_revenue.toLocaleString();
+      document.getElementById('kpi-exp').textContent = '$' + data.total_expenses.toLocaleString();
+      document.getElementById('kpi-prof').textContent = '$' + data.net_profit.toLocaleString();
+
+      const quarters = [...new Set(data.records.map(r => r.quarter))];
+      const depts = [...new Set(data.records.map(r => r.department))];
+      const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+
+      if (revChartInstance) revChartInstance.destroy();
+      revChartInstance = new Chart(document.getElementById('revChart'), {
+        type: 'bar',
+        data: {
+          labels: quarters,
+          datasets: depts.map((d, i) => ({
+            label: d,
+            data: quarters.map(q => (data.records.find(r => r.quarter === q && r.department === d) || {}).revenue || 0),
+            backgroundColor: colors[i % colors.length]
+          }))
+        },
+        options: {
+          plugins: { legend: { labels: { color: '#cbd5e1' } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' } },
+            y: { ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+
+      if (profChartInstance) profChartInstance.destroy();
+      profChartInstance = new Chart(document.getElementById('profChart'), {
+        type: 'line',
+        data: {
+          labels: quarters,
+          datasets: depts.map((d, i) => ({
+            label: d,
+            data: quarters.map(q => (data.records.find(r => r.quarter === q && r.department === d) || {}).profit || 0),
+            borderColor: colors[i % colors.length],
+            tension: 0.3
+          }))
+        },
+        options: {
+          plugins: { legend: { labels: { color: '#cbd5e1' } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' } },
+            y: { ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+    }
+
+    function setPrompt(text) {
+      document.getElementById('question-input').value = text;
+    }
+
+    async function uploadFiles() {
+      const formData = new FormData();
+      const csv = document.getElementById('csv-input').files[0];
+      const pdf = document.getElementById('pdf-input').files[0];
+      if (csv) formData.append('csv_file', csv);
+      if (pdf) formData.append('pdf_file', pdf);
+
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      const data = await res.json();
+      document.getElementById('upload-status').textContent = data.messages.join(' | ') || 'No files selected.';
+    }
+
+    async function runAnalysis() {
+      const btn = document.getElementById('analyze-btn');
+      btn.textContent = '⏳ Analyzing...';
+      btn.disabled = true;
+
+      const formData = new FormData();
+      formData.append('question', document.getElementById('question-input').value);
+      formData.append('mode', document.getElementById('mode-select').value);
+
+      try {
+        const res = await fetch('/api/analyze', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        document.getElementById('sql-code').textContent = data.sql_query || 'N/A';
+        const container = document.getElementById('sql-table-container');
+
+        if (data.sql_error) {
+          container.innerHTML = `<p class="text-rose-400 text-xs">${data.sql_error}</p>`;
+        } else if (data.sql_rows && data.sql_rows.length > 0) {
+          const cols = Object.keys(data.sql_rows[0]);
+          let html = '<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-700 text-slate-400">';
+          cols.forEach(c => html += `<th class="py-2 px-3">${c}</th>`);
+          html += '</tr></thead><tbody>';
+          data.sql_rows.forEach(row => {
+            html += '<tr class="border-b border-slate-800">';
+            cols.forEach(c => html += `<td class="py-2 px-3">${row[c]}</td>`);
+            html += '</tr>';
+          });
+          html += '</tbody></table>';
+          container.innerHTML = html;
+        } else {
+          container.innerHTML = '<p class="text-slate-500 text-xs">No SQL rows returned.</p>';
+        }
+
+        document.getElementById('rag-answer').textContent = data.rag_answer || 'N/A';
+        document.getElementById('rag-sources').textContent = data.rag_sources || '';
+      } finally {
+        btn.textContent = '🚀 Analyze';
+        btn.disabled = false;
+      }
+    }
+
+    loadOverview();
+  </script>
+</body>
+</html>

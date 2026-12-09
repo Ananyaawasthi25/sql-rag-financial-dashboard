@@ -1,0 +1,6 @@
+department,annual_budget,actual_spend,variance,cfo_approved,risk_level
+Cloud Services,900000,815000,85000,Yes,Low
+Enterprise Sales,1350000,1410000,-60000,Yes,Medium
+Marketing,950000,1120000,-170000,Pending,High
+AI Research,300000,340000,-40000,Yes,Medium
+Customer Success,600000,565000,35000,Yes,Low
